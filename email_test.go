@@ -1,6 +1,7 @@
 package commo_test
 
 import (
+	"html/template"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -99,4 +100,22 @@ func TestEmailValidate(t *testing.T) {
 		}
 	})
 
+}
+
+// Ensures that an error is returned when the email content is empty.
+func TestToSendGridEmptyContent(t *testing.T) {
+	commo.WithTemplates(map[string]*template.Template{
+		"empty.txt":  template.Must(template.New("empty.txt").Parse("")),
+		"empty.html": template.Must(template.New("empty.html").Parse("")),
+	})
+
+	email := &commo.Email{
+		Sender:   "admin@server.com",
+		To:       []string{"test@example.com"},
+		Subject:  "subject",
+		Template: "empty",
+	}
+
+	_, err := email.ToSendGrid()
+	require.ErrorIs(t, err, commo.ErrEmptyContent)
 }

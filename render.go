@@ -29,7 +29,7 @@ func RenderString(name string, data any) (text, html string, err error) {
 	)
 
 	if tb, hb, err = Render(name, data); err != nil {
-		return "", "", nil
+		return "", "", err
 	}
 
 	return string(tb), string(hb), nil
