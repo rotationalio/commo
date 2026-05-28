@@ -34,6 +34,7 @@ package commo
 import (
 	"context"
 	"errors"
+	"fmt"
 	"html/template"
 
 	"github.com/jordan-wright/email"
@@ -166,10 +167,19 @@ func sendSendGrid(e *Email) (err error) {
 	}
 
 	if rep.StatusCode < 200 || rep.StatusCode >= 300 {
-		return errors.New(rep.Body)
+		return sendGridResponseError(rep.StatusCode, rep.Body)
 	}
 
 	return nil
+}
+
+// sendGridResponseError returns a non-retryable error for SendGrid 4xx responses.
+func sendGridResponseError(statusCode int, body string) error {
+	err := fmt.Errorf("sendgrid: status %d: %s", statusCode, body)
+	if statusCode >= 400 && statusCode < 500 {
+		return backoff.NoRetry(err)
+	}
+	return err
 }
 
 func sendMock(*Email) (err error) {

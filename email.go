@@ -80,6 +80,10 @@ func (e *Email) ToSMTP() (msg *email.Email, err error) {
 		return nil, err
 	}
 
+	if len(msg.Text) == 0 || len(msg.HTML) == 0 {
+		return nil, ErrEmptyContent
+	}
+
 	return msg, nil
 }
 
@@ -105,6 +109,10 @@ func (e *Email) ToSendGrid() (msg *sgmail.SGMailV3, err error) {
 
 	if text, html, err = RenderString(e.Template, e.Data); err != nil {
 		return nil, err
+	}
+
+	if text == "" || html == "" {
+		return nil, ErrEmptyContent
 	}
 
 	msg.AddContent(

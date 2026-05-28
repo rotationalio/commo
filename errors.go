@@ -10,6 +10,7 @@ var (
 	ErrMissingTemplate    = errors.New("missing email template name")
 	ErrNotInitialized     = errors.New("email sending method has not been configured")
 	ErrTemplatesNotLoaded = errors.New("templates have not been loaded yet")
+	ErrEmptyContent       = errors.New("email must have non-empty text and html content")
 )
 
 var (

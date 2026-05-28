@@ -1,6 +1,7 @@
 package commo_test
 
 import (
+	"html/template"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -23,6 +24,18 @@ func TestRenderUnknown(t *testing.T) {
 	commo.WithTemplates(loadTestTemplates())
 	_, _, err := commo.Render("foo", nil)
 	require.EqualError(t, err, "could not find \"foo.txt\" in templates", "expected unknown template")
+}
+
+// Ensures that an error is returned when the template is not found.
+func TestRenderStringPropagatesError(t *testing.T) {
+	templates := map[string]*template.Template{
+		"broken.txt":  template.Must(template.New("broken.txt").Parse(`{{call .Fail}}`)),
+		"broken.html": template.Must(template.New("broken.html").Parse(`{{call .Fail}}`)),
+	}
+	commo.WithTemplates(templates)
+
+	_, _, err := commo.RenderString("broken", nil)
+	require.Error(t, err)
 }
 
 func allEmailTemplates(t *testing.T) []string {
